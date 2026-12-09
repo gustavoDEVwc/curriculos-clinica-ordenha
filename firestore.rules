@@ -2,9 +2,10 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Gestor: único usuário que enxerga e altera tudo
+    // Gestores (por e-mail): enxergam e alteram tudo. Mantenha estas contas criadas no Firebase Authentication.
     function gestor() {
-      return request.auth != null && request.auth.uid == 'GDgIeOmpo3RRFjNdDhnXg6YdGXx1';
+      return request.auth != null && 'email' in request.auth.token
+        && request.auth.token.email.lower() in ['gustavo.wunder@hotmail.com', 'gestor.clinicadaordenha@gmail.com'];
     }
     function logado() {
       return request.auth != null;
@@ -26,6 +27,20 @@ service cloud.firestore {
       allow create: if gestor() || novoDono();
       allow update: if gestor() || (dono() && mesmoDono()); // só o gestor pode mudar o dono (transferir)
       allow delete: if gestor() || dono();
+    }
+
+    // Fotos do equipamento: todos os logados veem; só o dono do cliente e o gestor incluem ou excluem
+    match /clientes/{id}/fotos/{foto} {
+      function donoDoCliente() {
+        return logado() && get(/databases/$(database)/documents/clientes/$(id)).data.owner == request.auth.uid;
+      }
+      allow read: if logado();
+      allow create: if (gestor() || donoDoCliente())
+        && request.resource.data.keys().hasOnly(['img', 'criado_em'])
+        && request.resource.data.img is string
+        && request.resource.data.img.size() <= 400000
+        && request.resource.data.img.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
+      allow delete: if gestor() || donoDoCliente();
     }
 
     // Visitas e orçamentos: cada vendedor vê e altera só os seus; o gestor vê e altera tudo

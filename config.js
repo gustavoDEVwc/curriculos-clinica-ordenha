@@ -525,7 +525,7 @@ const VEND = [
   "Gustavo Wunder Costa",
   "Mara Cleve",
   "Felipe",
-  "Izaque",
+  "Vendedor 1",
   "Vendedor 2",
 ];
 const DEP = [
@@ -640,7 +640,7 @@ const S = [
       ["bomba_vacuo", "Marca da bomba de vácuo", "s", 0, MARCAS],
       ["bomba_vacuo_modelo", "Modelo da bomba de vácuo", "t"],
       ...ym("prog_limpeza_ordenha", "Programador de limpeza (ordenha)"),
-      ["nobreak", "No-break", "s", 0, YN],
+      ["regulador_vacuo_marca", "Marca do regulador de vácuo", "s", 0, MARCAS],
       ...ym("boiler", "Aquecedor", "Tipo"),
     ],
   ],

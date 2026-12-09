@@ -787,3 +787,34 @@ details.box summary {
   color: #000;
   font-weight: 700;
 }
+
+/* Fotos do equipamento */
+.fbot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.fotos {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+.fotos figure {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  font-size: 12px;
+  color: var(--m);
+}
+.fotos img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.fgrande {
+  display: block;
+  clear: both;
+  width: 100%;
+}

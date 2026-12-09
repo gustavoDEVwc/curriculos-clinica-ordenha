@@ -98,6 +98,7 @@ function form() {
             : "")) +
       "</section>",
   ).join("")}
+ <section id="fotos"></section>
  <div class="act"><button class="pri">Salvar cliente</button><button type="button" data-act="back">Cancelar</button>${c.id ? '<button type="button" class="del" data-act="delc">Excluir cliente</button>' : ""}</div>${dl}</form>`;
 }
 function sync() {
@@ -313,6 +314,7 @@ function render(keep) {
     ap = $("#app"),
     ac = $("#acoes");
   m.hidden = true;
+  fotosParar();
   if (!Auth.pronto || Auth.erro || !Auth.user) {
     n.innerHTML = m.innerHTML = ac.innerHTML = "";
     ap.innerHTML = !Auth.pronto
@@ -363,6 +365,7 @@ function render(keep) {
   if (cur && tab == "cli") {
     sync();
     if (!podeEditar(cur)) travarForm();
+    fotosMontar();
   }
   if (orcCur && tab == "orc") osync();
   if (vcur && tab == "vis") vsync();
@@ -434,6 +437,7 @@ document.addEventListener("click", (e) => {
   } else if (d.act == "del") t.closest(".row").remove();
   else if (d.act == "delc") {
     if (confirm("Excluir este cliente? Essa ação não pode ser desfeita.")) {
+      fotosApagarTodas(cur.id);
       Dados.excluir("clientes", cur.id);
       cur = null;
       render();
