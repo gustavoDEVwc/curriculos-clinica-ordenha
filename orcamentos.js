@@ -65,10 +65,22 @@ function orcList() {
   const L = DB.orcamentos
     .slice()
     .sort((a, b) => (b.data || "").localeCompare(a.data || ""));
+  // uma caixa por mês (do mais recente para o mais antigo), com os cards daquele mês dentro
+  const meses = {};
+  L.forEach((o) => (meses[(o.data || "").slice(0, 7)] ||= []).push(o));
+  const card = (o) =>
+    `<div class="card" data-oid="${o.id}"><span><b>${esc(o.produtor_nome)}</b> <span class="pill ${{ Fechado: "ok", "Não fechou": "nf" }[stt(o)] || ""}">${stt(o)}</span></span><small>${br(o.data)} · ${esc(o.objetivo)} · ${brl(o.valor)} · ${esc(o.vendedor)}</small></div>`;
   return (
     `<div class="bar2"><h2 style="margin:8px 0;flex:1">Orçamentos</h2><button class="pri" data-act="onovo">Novo orçamento</button></div>` +
     (L.length
-      ? `<div class="cards">${L.map((o) => `<div class="card" data-oid="${o.id}"><span><b>${esc(o.produtor_nome)}</b> <span class="pill ${{ Fechado: "ok", "Não fechou": "nf" }[stt(o)] || ""}">${stt(o)}</span></span><small>${br(o.data)} · ${esc(o.objetivo)} · ${brl(o.valor)} · ${esc(o.vendedor)}</small></div>`).join("")}</div>`
+      ? Object.entries(meses)
+          .map(([m, A]) =>
+            box(
+              m ? nomeMes(m) : "Sem data",
+              `<p class="m">${A.length} ${A.length == 1 ? "orçamento" : "orçamentos"} · ${brl(sum(A, (o) => o.valor))}</p><div class="cards">${A.map(card).join("")}</div>`,
+            ),
+          )
+          .join("")
       : '<p class="m">Nenhum orçamento ainda. Toque em “Novo orçamento”.</p>')
   );
 }

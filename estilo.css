@@ -818,3 +818,8 @@ details.box summary {
   clear: both;
   width: 100%;
 }
+
+/* Orçamentos: cards dentro da caixa do mês */
+.box .card {
+  background: var(--bg);
+}

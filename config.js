@@ -84,7 +84,9 @@ const ASSIST = [
   "Sem assistência",
   "Outros",
 ];
-const MEDIDOR = ["Vaso medidor", "Medidor de fluxo", "Medidor de leite"];
+const MEDIDOR = ["Vaso medidor", "Medidor de fluxo", "Medidor de leite", "Não usa"];
+// Marca do medidor: mesma lista de marcas (editada pelo gestor), com "Não usa" antes de "Outro". Preenchida em aplicarListas.
+const MARCAS_MED = [];
 const PULSADOR = ["Eletrônico", "Mecânico", "Central com repetidores"];
 // Listas que o gestor edita em Gestor > Marcas e listas. O fim de cada lista é fixo ("Outro", "Não usa"...).
 const LISTAS = {
@@ -99,7 +101,7 @@ const FIXOS = {
   marcas: ["Outro"],
   resfriador: ["Outro"],
   produtos: ["Não usa", "Outra"],
-  medidor: [],
+  medidor: ["Não usa"],
   pulsador: [],
   assistencia: ["Sem assistência", "Outros"],
 };
@@ -131,7 +133,9 @@ function aplicarListas(cfg) {
     });
     LISTAS[k].splice(0, LISTAS[k].length, ...ed, ...FIXOS[k]);
   });
+  MARCAS_MED.splice(0, MARCAS_MED.length, ...MARCAS.filter((x) => x != "Outro"), "Não usa", "Outro");
 }
+aplicarListas(null); // valores iniciais, antes de chegar a configuração salva
 const CIDADES = [
   "Abatiá",
   "Adrianópolis",
@@ -635,7 +639,7 @@ const S = [
         0,
         MARCAS,
       ],
-      ["medidor_marca", "Marca do medidor de leite", "s", 0, MARCAS],
+      ["medidor_marca", "Marca do medidor de leite", "s", 0, MARCAS_MED],
       ["medidor_leite", "Tipo de medidor de leite", "s", 0, MEDIDOR],
       ["bomba_vacuo", "Marca da bomba de vácuo", "s", 0, MARCAS],
       ["bomba_vacuo_modelo", "Modelo da bomba de vácuo", "t"],
