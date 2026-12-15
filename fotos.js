@@ -1,7 +1,9 @@
 // Fotos do equipamento: ficam em clientes/{id}/fotos, um documento por foto (JPEG comprimido no aparelho).
 // Subcoleção: salvar o cliente não apaga as fotos, e ao transferir o cliente elas vão junto.
 let fotos = [],
-  fotosOff = null;
+  fotosOff = null,
+  fotosNovas = [], // fotos de um cliente ainda não salvo (ficam na memória até salvar)
+  fotosDono = null;
 
 const fotosCol = (cid) => fbdb.collection("clientes").doc(cid).collection("fotos");
 const fotosKey = (cid) => KEY + "_fotos_" + cid; // modo ?local=1
@@ -15,9 +17,9 @@ function fotosParar() {
 function fotosMontar() {
   const el = $("#fotos");
   if (!el) return;
-  if (!cur.id) {
-    el.innerHTML = '<h2>Fotos do equipamento</h2><p class="m">Salve o cliente e abra o cadastro novamente para adicionar fotos.</p>';
-    return;
+  if (fotosDono !== cur) {
+    fotosNovas = [];
+    fotosDono = cur;
   }
   el.innerHTML =
     "<h2>Fotos do equipamento</h2>" +
@@ -26,6 +28,10 @@ function fotosMontar() {
  <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" multiple hidden>`
       : "") +
     '<p id="fst" class="m" role="status">Carregando fotos…</p><div id="flista" class="fotos"></div>';
+  if (!cur.id) {
+    fotos = fotosNovas;
+    return fotosDesenhar();
+  }
   if (LOCAL) {
     try {
       fotos = JSON.parse(localStorage.getItem(fotosKey(cur.id)) || "[]");
@@ -49,7 +55,9 @@ function fotosDesenhar() {
   const el = $("#flista");
   if (!el) return;
   fotos.sort((a, b) => a.criado_em.localeCompare(b.criado_em));
-  $("#fst").textContent = fotos.length ? "Toque numa foto para ampliar." : "Nenhuma foto neste aparelho.";
+  $("#fst").textContent = fotos.length
+    ? "Toque numa foto para ampliar." + (cur.id ? "" : " Elas serão salvas junto com o cliente.")
+    : "Nenhuma foto adicionada.";
   el.innerHTML = fotos
     .map((f) => {
       const quando = br(f.criado_em.slice(0, 10));
@@ -85,11 +93,17 @@ async function comprimir(file) {
 const fotosGravarLocal = (cid, L) => localStorage.setItem(fotosKey(cid), JSON.stringify(L));
 
 async function fotosAdicionar(files) {
-  const cid = cur.id; // se o usuário sair da tela durante a compressão, a foto continua indo para o cliente certo
+  const cid = cur.id, // se o usuário sair da tela durante a compressão, a foto continua indo para o cliente certo
+    alvo = cur;
   for (const file of files) {
     try {
       const f = { img: await comprimir(file), criado_em: new Date().toISOString() };
-      if (LOCAL) {
+      if (!cid) {
+        if (cur !== alvo) return; // saiu do cadastro novo: descarta
+        fotosNovas.push({ ...f, id: uid() });
+        fotos = fotosNovas;
+        fotosDesenhar();
+      } else if (LOCAL) {
         const L = JSON.parse(localStorage.getItem(fotosKey(cid)) || "[]");
         L.push({ ...f, id: uid() });
         fotosGravarLocal(cid, L);
@@ -110,6 +124,11 @@ async function fotosAdicionar(files) {
 }
 
 function fotosApagar(cid, id) {
+  if (!cid) {
+    fotosNovas = fotosNovas.filter((f) => f.id != id);
+    fotos = fotosNovas;
+    return fotosDesenhar();
+  }
   if (LOCAL) {
     fotos = fotos.filter((f) => f.id != id);
     fotosGravarLocal(cid, fotos);
@@ -119,6 +138,20 @@ function fotosApagar(cid, id) {
     .doc(id)
     .delete()
     .catch((e) => alert("Não foi possível excluir a foto: " + e.message));
+}
+
+// Cliente novo: grava as fotos da memória logo depois de Dados.salvar("clientes", ...), na mesma ordem
+function fotosSalvarNovas(cid) {
+  const L = fotosNovas;
+  fotosNovas = [];
+  if (!L.length) return;
+  if (LOCAL) return fotosGravarLocal(cid, L);
+  L.forEach(({ id, ...f }) =>
+    fotosCol(cid)
+      .doc(id)
+      .set(f)
+      .catch((e) => alert("Não foi possível salvar a foto: " + e.message)),
+  );
 }
 
 // Chamar ANTES de excluir o cliente (as regras consultam o dono no documento do cliente)

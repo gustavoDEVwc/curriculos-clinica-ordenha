@@ -103,14 +103,16 @@ function form() {
 }
 function sync() {
   const f = $("#f").elements;
-  const transf = Auth.gestor && cur.id; // só o gestor troca o vendedor de um cliente já cadastrado
+  const transf = Auth.gestor; // só o gestor escolhe o vendedor (na criação e na transferência)
   f.vendedor.disabled = !transf;
   const lv = f.vendedor.closest("label");
   if (transf && !lv.dataset.n) {
     lv.dataset.n = 1;
     lv.insertAdjacentHTML(
       "beforeend",
-      "<small>Gestor: escolha outro vendedor para transferir este cliente.</small>",
+      cur.id
+        ? "<small>Gestor: escolha outro vendedor para transferir este cliente.</small>"
+        : "<small>Gestor: escolha o vendedor responsável por este novo cliente.</small>",
     );
   }
   f.tipo_sala.closest("label").style.display =
@@ -786,9 +788,18 @@ document.addEventListener("submit", (e) => {
     o.gps_link = `https://www.google.com/maps?q=${o.gps_lat},${o.gps_lng}`;
   o.criado_em = cur.criado_em || new Date().toISOString();
   o.vendedor =
-    Auth.gestor && cur.id
+    Auth.gestor
       ? f.elements.vendedor.value
       : cur.vendedor || Auth.vendedor;
+  if (!cur.id && o.vendedor && o.vendedor != Auth.vendedor) {
+    // cliente novo criado pelo gestor para outro vendedor: o dono passa a ser o login dele
+    const u2 = uidVendedor(o.vendedor);
+    if (!u2)
+      return alert(
+        `${o.vendedor} ainda não entrou no app ou não tem e-mail vinculado. Vincule o e-mail em Gestor > Vendedores e peça para ele entrar uma vez.`,
+      );
+    o.owner = u2;
+  }
   if (cur.id && o.vendedor && o.vendedor != cur.vendedor) {
     // transferência de cliente (só o gestor chega aqui)
     const u2 = uidVendedor(o.vendedor);
@@ -809,6 +820,7 @@ document.addEventListener("submit", (e) => {
   }
   o.atualizado_em = new Date().toISOString();
   Dados.salvar("clientes", o);
+  if (!cur.id) fotosSalvarNovas(o.id); // fotos tiradas antes de salvar o cliente
   if (back == "orc") {
     back = null;
     tab = "orc";

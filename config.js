@@ -525,7 +525,7 @@ const VEND = [
   "Gustavo Wunder Costa",
   "Mara Cleve",
   "Felipe",
-  "Vendedor 1",
+  "Izaque",
   "Vendedor 2",
 ];
 const DEP = [
