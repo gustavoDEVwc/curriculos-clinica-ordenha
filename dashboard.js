@@ -27,14 +27,14 @@ function dash() {
       '<p class="m">Seu e-mail ainda não está vinculado a um vendedor. Peça ao gestor para vincular em Gestor > Vendedores.</p>',
     );
   return (
-    `<div class="bar2">${[
+    `<div class="bar2 seg">${[
       ["resumo", "Resumo"],
       ["com", "Comissões"],
       ["crm", "CRM"],
     ]
       .map(
         ([k, l]) =>
-          `<button class="${dt == k ? "pri" : ""}" data-dt="${k}">${l}</button>`,
+          `<button class="${dt == k ? "pri" : ""}" data-dt="${k}">${ic(DT_IC[k])}${l}</button>`,
       )
       .join("")}</div>` +
     (Auth.gestor
@@ -55,6 +55,7 @@ function ddraw() {
     dt == "com" ? dComissoes(V) : dt == "crm" ? dCRM(V) : dResumo(V);
   if (typeof Chart != "undefined") {
     Chart.defaults.color = getComputedStyle(document.body).color;
+    Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
     jobs.forEach((j) => j());
   } else if (jobs.length)
     el.insertAdjacentHTML(

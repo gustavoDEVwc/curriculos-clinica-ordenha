@@ -5,11 +5,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
     <title>Clínica da Ordenha</title>
-    <meta name="theme-color" content="#007aff">
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111c30" media="(prefers-color-scheme: dark)">
     <link rel="manifest" href="manifest.json">
     <link rel="apple-touch-icon" href="icone-180.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Clínica Ordenha">
     <link rel="stylesheet" href="estilo.css">
@@ -22,7 +23,7 @@
 </head>
 
 <body>
-    <header><span class="logo">Clínica da Ordenha</span>
+    <header><div class="logo"><img src="logo.png" alt="Clínica da Ordenha"></div>
         <div id="acoes"></div>
     </header>
     <nav id="nav"></nav>
@@ -31,6 +32,7 @@
     <div id="offline" role="status" hidden></div>
     <main id="app"></main>
     <script src="config.js"></script>
+    <script src="icones.js"></script>
     <script src="dados.js"></script>
     <script src="orcamentos.js"></script>
     <script src="gestor.js"></script>

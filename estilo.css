@@ -1,40 +1,50 @@
-/* --a azul da Clínica da Ordenha (predominante) · --dl azul DeLaval (gráficos e marca) · preto e branco neutros */
+/* Paleta DeLaval + Clínica da Ordenha
+   --a azul de texto/realce · --ab azul de botões · --dl azul DeLaval (gráficos, títulos) · --ac azul claro de destaque · --hi cor dos ícones do cabeçalho */
 :root {
-  --bg: #f2f2f7;
+  --bg: #f0f4fa;
   --c: #fff;
-  --t: #000;
-  --m: #6c6c70;
-  --a: #007aff;
-  --b: #d1d1d6;
+  --t: #0d1b34;
+  --m: #5a6882;
+  --a: #0a4fb0;
+  --ab: #0a4fb0;
+  --b: #d8e1ee;
   --w: #b45309;
   --wt: #fff;
   --dl: #103d82;
+  --ac: #00a3e0;
+  --hi: #0c2f6a;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-tema="claro"]) {
-    --bg: #000;
-    --c: #1c1c1e;
-    --t: #fff;
-    --m: #a1a1a6;
-    --a: #007aff;
-    --b: #38383a;
+    --bg: #07101f;
+    --c: #111c30;
+    --t: #eef3fb;
+    --m: #9aa9c2;
+    --a: #6aaaf5;
+    --ab: #2f74d8;
+    --b: #25344d;
     --w: #f0a43c;
     --wt: #000;
     --dl: #4f86d6;
+    --ac: #38bdf0;
+    --hi: #fff;
     color-scheme: dark;
   }
 }
 :root[data-tema="escuro"] {
-  --bg: #000;
-  --c: #1c1c1e;
-  --t: #fff;
-  --m: #a1a1a6;
-  --a: #007aff;
-  --b: #38383a;
+  --bg: #07101f;
+  --c: #111c30;
+  --t: #eef3fb;
+  --m: #9aa9c2;
+  --a: #6aaaf5;
+  --ab: #2f74d8;
+  --b: #25344d;
   --w: #f0a43c;
   --wt: #000;
   --dl: #4f86d6;
+  --ac: #38bdf0;
+  --hi: #fff;
   color-scheme: dark;
 }
 * {
@@ -133,9 +143,9 @@ button {
   font-weight: 600;
 }
 button.pri {
-  background: var(--a);
+  background: var(--ab);
   color: #fff;
-  border-color: var(--a);
+  border-color: var(--ab);
 }
 button.del {
   color: var(--w);
@@ -313,7 +323,7 @@ input[type="date"] {
   display: none !important;
 }
 .pill.ok {
-  background: var(--a);
+  background: var(--ab);
   color: #fff;
 }
 .pill.nf {
@@ -435,8 +445,8 @@ input[type="date"] {
   justify-content: center;
   text-align: center;
   cursor: pointer;
-  background: var(--a);
-  border-color: var(--a);
+  background: var(--ab);
+  border-color: var(--ab);
   color: #fff;
 }
 .dia.ret .dn {
@@ -731,7 +741,9 @@ details.box summary {
   padding: 20px;
   border-radius: 16px;
   color: #fff;
-  background: linear-gradient(135deg, var(--a), var(--dl));
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(0, 163, 224, 0.55), transparent 55%),
+    linear-gradient(135deg, #0a56bd, #0c2f6a);
 }
 .destaque small {
   display: block;
@@ -823,3 +835,168 @@ details.box summary {
 .box .card {
   background: var(--bg);
 }
+
+/* ===== Visual v2: marca DeLaval, logo, ícones, navegação ===== */
+:root { accent-color: var(--ab); }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+::selection { background: color-mix(in srgb, var(--ab) 28%, transparent); }
+* { scrollbar-color: var(--b) transparent; }
+.ic {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+body.deslog header, body.deslog nav { display: none !important; }
+nav:empty { display: none !important; }
+
+/* Cabeçalho com o logo */
+header {
+  background: var(--c);
+  color: var(--hi);
+  padding: calc(8px + env(safe-area-inset-top)) 10px 11px 14px;
+  box-shadow: 0 1px 0 var(--b);
+}
+header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--dl), #0a6fd1 55%, var(--ac));
+}
+.logo { display: flex; align-items: center; }
+.logo img { display: block; height: 54px; width: auto; border-radius: 8px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .logo img { background: #fff; padding: 3px 8px; }
+}
+:root[data-tema="escuro"] .logo img { background: #fff; padding: 3px 8px; }
+header button { color: var(--hi); }
+header .sairb { display: inline-flex; align-items: center; gap: 6px; }
+header button:hover { background: color-mix(in srgb, var(--ab) 10%, transparent); }
+
+/* Navegação: abas no computador, barra inferior no celular */
+nav { gap: 2px; padding: 0 10px; box-shadow: 0 1px 0 var(--b); }
+nav button { display: flex; align-items: center; gap: 8px; padding: 13px 14px; }
+nav button:hover { color: var(--t); }
+nav .ts { display: none; }
+.hamb, #menu { display: none !important; }
+:root { --nb: 0px; }
+@media (max-width: 700px) {
+  :root { --nb: calc(62px + env(safe-area-inset-bottom)); }
+  nav {
+    display: flex !important;
+    position: fixed;
+    top: auto;
+    inset: auto 0 0 0;
+    z-index: 15;
+    gap: 0;
+    padding: 0 0 env(safe-area-inset-bottom);
+    overflow: visible;
+    border-bottom: 0;
+    border-top: 1px solid var(--b);
+    box-shadow: 0 -6px 18px -8px rgba(12, 47, 106, 0.18);
+  }
+  nav button {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    gap: 3px;
+    padding: 8px 2px 7px;
+    border-bottom: 0;
+    border-top: 3px solid transparent;
+    font-size: 10.5px;
+  }
+  nav button.on { border-top-color: var(--ab); }
+  nav .ic { width: 22px; height: 22px; }
+  nav .tl { display: none; }
+  nav .ts { display: inline; }
+  main { padding-bottom: calc(var(--nb) + 12px); }
+  .act { bottom: var(--nb); }
+  .sairb .tx { display: none; }
+  .logo img { height: 48px; }
+  nav button { font-size: 10px; }
+}
+
+/* Cartões e caixas */
+section, .box, .kpi, .card {
+  border-radius: 14px;
+}
+section, .box {
+  box-shadow: 0 1px 2px rgba(12, 47, 106, 0.05), 0 8px 20px -12px rgba(12, 47, 106, 0.18);
+}
+h2 { display: flex; align-items: center; gap: 10px; color: var(--dl); font-size: 17px; }
+h2 .ic {
+  width: 32px;
+  height: 32px;
+  padding: 7px;
+  border-radius: 10px;
+  color: var(--ab);
+  background: color-mix(in srgb, var(--ab) 12%, transparent);
+}
+.card { padding: 14px; transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
+.card:hover {
+  border-color: var(--ab);
+  box-shadow: 0 6px 18px -10px rgba(12, 47, 106, 0.35);
+  transform: translateY(-1px);
+}
+.card b { font-size: 16px; }
+.pill.pA { background: var(--ab); border-color: var(--ab); color: #fff; }
+.pill.pB { background: color-mix(in srgb, var(--ab) 14%, transparent); }
+.pill.pC { border-color: var(--w); color: var(--w); }
+.pill.pD { border-color: var(--m); color: var(--m); }
+.kpi { padding: 14px; }
+.kpi b { color: var(--dl); font-variant-numeric: tabular-nums; }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr:hover { background: color-mix(in srgb, var(--ab) 6%, transparent); }
+
+/* Botões e campos */
+button { border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: background 0.15s, border-color 0.15s, filter 0.15s; }
+button:hover { border-color: var(--ab); }
+button.pri:hover { filter: brightness(1.1); }
+button:active { transform: translateY(1px); }
+.bar2 button, .act button, .fbot button, .g button, p > button { min-height: 44px; }
+.chip button, .nh button, .calnav button { min-height: 0; }
+.chip button { display: inline-block; }
+input, select, textarea { border-radius: 10px; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--ab);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ab) 25%, transparent);
+}
+.sbox { position: relative; flex: 1; }
+.sbox .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--m); pointer-events: none; }
+.sbox input { padding-left: 38px; }
+@media (max-width: 480px) { .bar2 .sbox { flex: 1 1 100%; } }
+
+/* Abas internas (Dashboard e Gestor) */
+.seg {
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  background: var(--c);
+  border: 1px solid var(--b);
+  border-radius: 14px;
+}
+.seg button { flex: 1 1 auto !important; border: 0; background: none; color: var(--m); white-space: nowrap; }
+.seg button.pri { background: var(--ab); color: #fff; }
+.seg button:not(.pri):hover { color: var(--t); background: color-mix(in srgb, var(--ab) 8%, transparent); }
+
+/* Tela de login */
+.login { max-width: 400px; margin: 28px auto; padding: 24px; }
+.login .lg { display: block; width: min(280px, 80%); margin: 0 auto 18px; border-radius: 8px; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .login .lg { background: #fff; padding: 6px 10px; }
+}
+:root[data-tema="escuro"] .login .lg { background: #fff; padding: 6px 10px; }
+.login h2 { justify-content: center; }
+.login button.pri { width: 100%; min-height: 46px; margin-top: 4px; }
+.modal .mbox { border-radius: 16px; }
+
+.cards > .m { grid-column: 1 / -1; }

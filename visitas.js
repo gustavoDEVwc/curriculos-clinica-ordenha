@@ -15,7 +15,7 @@ function visList() {
       )
       .join("");
   return (
-    `<div class="bar2"><h2 style="margin:8px 0;flex:1 1 100%">Visitas a produtores</h2><button class="pri" data-act="vnovo">Cadastrar nova visita</button><button data-act="vagenda">Agenda de retornos</button></div>` +
+    `<div class="bar2"><h2 style="margin:8px 0;flex:1 1 100%">Visitas a produtores</h2><button class="pri" data-act="vnovo">${ic("plus")}Cadastrar nova visita</button><button data-act="vagenda">${ic("calendar")}Agenda de retornos</button></div>` +
     `<div class="box"><div class="g" id="vfl"><label>Data da visita<select id="vfd">${op(ds, vfd)}</select></label><label>Retorno da visita<select id="vfr">${op(rs, vfr)}</select></label></div></div>` +
     (L.length
       ? `<div class="cards">${L.map((x) => `<div class="card" data-vi="${x.id}"><b>${esc(x.produtor_nome)}</b><small>${br(x.data)} · ${esc(x.vendedor)}${x.retorno ? " · retorno em " + br(x.retorno) : ""}</small></div>`).join("")}</div>`
@@ -131,7 +131,7 @@ function visForm() {
  <datalist id="dl_prod">${P.map((c) => `<option value="${esc(lbl(c))}">`).join("")}</datalist>
  <p id="vul" class="m"></p>
  <div class="g big">${inp(F("obs"), x.obs)}${inp(F("oportunidades"), x.oportunidades)}</div></section>
- <div class="act"><button class="pri">Salvar visita</button><button type="button" data-act="vback">Cancelar</button>${x.id ? '<button type="button" class="del" data-act="vdel">Excluir</button>' : ""}</div></form>`;
+ <div class="act"><button class="pri">${ic("check")}Salvar visita</button><button type="button" data-act="vback">Cancelar</button>${x.id ? '<button type="button" class="del" data-act="vdel">Excluir</button>' : ""}</div></form>`;
 }
 
 // Mostra a última visita do produtor escolhido; o vendedor é sempre o do login (não muda)

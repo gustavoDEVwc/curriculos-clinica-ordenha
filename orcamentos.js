@@ -71,7 +71,7 @@ function orcList() {
   const card = (o) =>
     `<div class="card" data-oid="${o.id}"><span><b>${esc(o.produtor_nome)}</b> <span class="pill ${{ Fechado: "ok", "Não fechou": "nf" }[stt(o)] || ""}">${stt(o)}</span></span><small>${br(o.data)} · ${esc(o.objetivo)} · ${brl(o.valor)} · ${esc(o.vendedor)}</small></div>`;
   return (
-    `<div class="bar2"><h2 style="margin:8px 0;flex:1">Orçamentos</h2><button class="pri" data-act="onovo">Novo orçamento</button></div>` +
+    `<div class="bar2"><h2 style="margin:8px 0;flex:1">Orçamentos</h2><button class="pri" data-act="onovo">${ic("plus")}Novo orçamento</button></div>` +
     (L.length
       ? Object.entries(meses)
           .map(([m, A]) =>
@@ -96,10 +96,10 @@ function orcForm() {
  <div class="g">${inp(F("vendedor"), o.vendedor || Auth.vendedor)}${inp(F("data"), o.data || hoje())}${inp(F("objetivo"), o.objetivo)}
  <label>Produtor *<input name="produtor" list="dl_prod" autocomplete="off" placeholder="Digite para buscar o produtor" value="${esc(pr ? lbl(pr) : "")}" required></label></div>
  <datalist id="dl_prod">${P.map((c) => `<option value="${esc(lbl(c))}">`).join("")}</datalist>
- <p><button type="button" data-act="ocnovo">+ Cadastrar novo cliente</button></p></section>
+ <p><button type="button" data-act="ocnovo">${ic("plus")}Cadastrar novo cliente</button></p></section>
  <section id="ores"><div class="g">${inp(F("produtos"), o.produtos)}${inp(F("valor"), o.valor)}${inp(F("via_coamo"), o.via_coamo)}</div><p id="oc" class="m"></p>
  <div class="g">${inp(F("fechamento"), o.fechamento)}${inp(F("data_fechamento"), o.data_fechamento)}${inp(F("motivo"), o.motivo)}${inp(F("retorno"), o.retorno)}</div></section>
- <div class="act"><button class="pri">Salvar orçamento</button><button type="button" data-act="oback">Cancelar</button>${o.id ? '<button type="button" class="del" data-act="odel">Excluir</button>' : ""}</div></form>`;
+ <div class="act"><button class="pri">${ic("check")}Salvar orçamento</button><button type="button" data-act="oback">Cancelar</button>${o.id ? '<button type="button" class="del" data-act="odel">Excluir</button>' : ""}</div></form>`;
 }
 
 // Só libera o restante do formulário depois de escolher um produtor da lista

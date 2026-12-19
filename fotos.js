@@ -22,9 +22,9 @@ function fotosMontar() {
     fotosDono = cur;
   }
   el.innerHTML =
-    "<h2>Fotos do equipamento</h2>" +
+    "<h2>" + ic("camera") + "Fotos do equipamento</h2>" +
     (podeEditar(cur)
-      ? `<p class="fbot"><button type="button" data-fpick="fcam">Tirar foto</button><button type="button" data-fpick="fgal">Escolher da galeria</button></p>
+      ? `<p class="fbot"><button type="button" data-fpick="fcam">${ic("camera")}Tirar foto</button><button type="button" data-fpick="fgal">${ic("image")}Escolher da galeria</button></p>
  <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" multiple hidden>`
       : "") +
     '<p id="fst" class="m" role="status">Carregando fotos…</p><div id="flista" class="fotos"></div>';
@@ -164,7 +164,7 @@ const fotoVer = (id) => {
 };
 
 document.addEventListener("click", (e) => {
-  const d = e.target.dataset;
+  const d = (e.target.closest("[data-fpick],[data-fver],[data-fdel]") || e.target).dataset;
   if (d.fpick) $("#" + d.fpick).click();
   else if (d.fver) fotoVer(d.fver);
   else if (d.fdel && confirm("Excluir esta foto?")) fotosApagar(cur.id, d.fdel);

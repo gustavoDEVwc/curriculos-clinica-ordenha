@@ -89,17 +89,17 @@ function form() {
     .join("");
   return `<form id="f">${S.map(
     ([n, F, l]) =>
-      `<section><h2>${n}</h2>` +
+      `<section><h2>${ic(SECAO_IC[n])}${n}</h2>` +
       (l
         ? `<div data-l="${l}">${(c[l] || []).map((r) => row(F, r)).join("")}</div><button type="button" data-act="add" data-l="${l}">+ Adicionar</button>`
         : `<div class="g">${F.map((f) => inp(f, c[f[0]])).join("")}</div>` +
           (n == "Propriedade"
-            ? '<p><button type="button" data-act="gps">Usar minha localização atual</button> <span id="gpsst" class="m"></span></p>'
+            ? '<p><button type="button" data-act="gps">' + ic("locate") + 'Usar minha localização atual</button> <span id="gpsst" class="m"></span></p>'
             : "")) +
       "</section>",
   ).join("")}
  <section id="fotos"></section>
- <div class="act"><button class="pri">Salvar cliente</button><button type="button" data-act="back">Cancelar</button>${c.id ? '<button type="button" class="del" data-act="delc">Excluir cliente</button>' : ""}</div>${dl}</form>`;
+ <div class="act"><button class="pri">${ic("check")}Salvar cliente</button><button type="button" data-act="back">Cancelar</button>${c.id ? '<button type="button" class="del" data-act="delc">Excluir cliente</button>' : ""}</div>${dl}</form>`;
 }
 function sync() {
   const f = $("#f").elements;
@@ -159,12 +159,12 @@ function cards() {
   return L.length
     ? L.map(
         (c) =>
-          `<div class="card" data-id="${c.id}"><span><b>${esc(c.nome)}</b> <span class="pill">${esc(c.prioridade)}</span></span><small>${esc(c.cidade)} · ${esc(c.ord_marca)} · ${esc(c.unidades_ordenha)} conjuntos · ${esc(c.animais_ordenha)} vacas${c.vendedor ? " · " + esc(c.vendedor) : ""}</small></div>`,
+          `<div class="card" data-id="${c.id}"><span><b>${esc(c.nome)}</b> <span class="pill p${esc(c.prioridade)}" title="Prioridade ${esc(c.prioridade)}">${esc(c.prioridade)}</span></span><small>${esc(c.cidade)} · ${esc(c.ord_marca)} · ${esc(c.unidades_ordenha)} conjuntos · ${esc(c.animais_ordenha)} vacas${c.vendedor ? " · " + esc(c.vendedor) : ""}</small></div>`,
       ).join("")
     : '<p class="m">Nenhum cliente encontrado. Toque em “Novo cliente” para começar.</p>';
 }
 const list = () =>
-  `<div class="bar2"><input id="q" placeholder="Buscar por nome, cidade ou propriedade" value="${esc(q)}"><button class="pri" data-act="new">Novo cliente</button></div><div class="bar2"><button class="${lf == "todos" ? "pri" : ""}" data-lf="todos">Todos os clientes</button><button class="${lf == "meus" ? "pri" : ""}" data-lf="meus">Meus clientes</button></div><div class="cards" id="cards">${cards()}</div>`;
+  `<div class="bar2"><div class="sbox">${ic("search")}<input id="q" type="search" placeholder="Buscar cliente, cidade ou propriedade" value="${esc(q)}"></div><button class="pri" data-act="new">${ic("plus")}Novo cliente</button></div><div class="bar2"><button class="${lf == "todos" ? "pri" : ""}" data-lf="todos">Todos os clientes</button><button class="${lf == "meus" ? "pri" : ""}" data-lf="meus">Meus clientes</button></div><div class="cards" id="cards">${cards()}</div>`;
 
 const tbl = (h, rows) =>
   `<div class="sc"><table><thead><tr>${h.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -186,7 +186,7 @@ const box = (t, h) => `<div class="box"><h2>${t}</h2>${h}</div>`;
 const exp = () =>
   box(
     "Exportar dados",
-    `<p>Gera um arquivo Excel (.xlsx) com quatro abas: <b>clientes</b> (uma linha por cliente), <b>resfriadores</b> e <b>visitas</b> (ligadas por <b>id_cliente</b>) e <b>orcamentos</b>. Os cabeçalhos são os nomes dos campos do banco. Cada vendedor exporta só os próprios dados; o gestor exporta tudo.</p><p><button class="pri" data-act="xlsx">Baixar Excel (.xlsx)</button></p><h2>Backup</h2><p class="m">Os dados ficam salvos neste navegador. Baixe um backup de vez em quando.</p><p><button data-act="json">Baixar backup (.json)</button></p><label>Restaurar backup<input type="file" id="imp" accept=".json"></label>`,
+    `<p>Gera um arquivo Excel (.xlsx) com quatro abas: <b>clientes</b> (uma linha por cliente), <b>resfriadores</b> e <b>visitas</b> (ligadas por <b>id_cliente</b>) e <b>orcamentos</b>. Os cabeçalhos são os nomes dos campos do banco. Cada vendedor exporta só os próprios dados; o gestor exporta tudo.</p><p><button class="pri" data-act="xlsx">${ic("download")}Baixar Excel (.xlsx)</button></p><h2>Backup</h2><p class="m">Os dados ficam salvos neste navegador. Baixe um backup de vez em quando.</p><p><button data-act="json">${ic("download")}Baixar backup (.json)</button></p><label>Restaurar backup<input type="file" id="imp" accept=".json"></label>`,
   );
 
 function xlsx() {
@@ -316,6 +316,7 @@ function render(keep) {
     ap = $("#app"),
     ac = $("#acoes");
   m.hidden = true;
+  document.body.classList.toggle("deslog", !Auth.pronto || Auth.erro || !Auth.user);
   fotosParar();
   if (!Auth.pronto || Auth.erro || !Auth.user) {
     n.innerHTML = m.innerHTML = ac.innerHTML = "";
@@ -335,14 +336,13 @@ function render(keep) {
       ...(Auth.gestor ? [["ges", "Gestor"]] : []),
     ],
     bt = ([k, l]) =>
-      `<button class="${tab == k ? "on" : ""}" data-tab="${k}">${l}</button>`;
+      `<button class="${tab == k ? "on" : ""}" data-tab="${k}"${tab == k ? ' aria-current="page"' : ""}>${ic(NAV_IC[k])}<span class="tl">${l}</span><span class="ts">${NAV_CURTO[k]}</span></button>`;
   n.innerHTML = T.map(bt).join(""); // abas (computador)
   ac.innerHTML =
     bell() +
     btnTema() +
-    '<button class="sairb" data-act="sair">Sair</button><button class="hamb" data-act="menu" aria-label="Menu"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>';
-  m.innerHTML =
-    T.map(bt).join("") + '<button class="sairm" data-act="sair">Sair</button>'; // menu do celular
+    `<button class="sairb" data-act="sair" aria-label="Sair">${ic("logout")}<span class="tx">Sair</span></button>`;
+  m.innerHTML = ""; // no celular a navegação é a barra inferior (nav)
   medeHeader();
   ap.innerHTML =
     tab == "cli"
@@ -830,7 +830,7 @@ document.addEventListener("submit", (e) => {
   render();
 });
 const loginHTML = () =>
-  `<form id="lf" class="box" style="max-width:380px;margin:24px auto"><h2>Entrar</h2><div class="g"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required></label></div><p id="lerr" style="color:var(--w)"></p><button class="pri">Entrar</button></form>`;
+  `<form id="lf" class="box login"><img class="lg" src="logo.png" alt="Clínica da Ordenha"><h2>Entrar</h2><div class="g"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Senha<input name="senha" type="password" autocomplete="current-password" required></label></div><p id="lerr" style="color:var(--w)"></p><button class="pri">Entrar</button></form>`;
 function entrar(e) {
   const f = e.target.elements,
     er = $("#lerr");

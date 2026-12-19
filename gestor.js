@@ -4,17 +4,17 @@
 const cssv = (n) =>
   getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const PAL = [
-  "#007aff",
-  "#5ac8fa",
-  "#ff9500",
-  "#af52de",
-  "#34c759",
-  "#8e8e93",
-  "#ff2d55",
-  "#5856d6",
+  "#0a6fd1",
+  "#00a3e0",
+  "#f59e0b",
+  "#7c5cbf",
+  "#2fa866",
+  "#8a94a6",
+  "#e0314b",
+  "#3b5bdb",
   "#a2845e",
-  "#30b0c7",
-  "#ffcc00",
+  "#17a2b8",
+  "#e9c200",
 ];
 const corDe = (l, i) => (l == "DeLaval" ? cssv("--dl") : PAL[i % PAL.length]);
 const fsel = (id, l, o, v) =>
@@ -90,7 +90,7 @@ function gestor() {
           ? ofiltros()
           : fsel("gvv", "Vendedor", VEND, gv.v) +
             `<label>De<input type="date" id="gde" value="${gv.de}"></label><label>Até<input type="date" id="gate" value="${gv.ate}"></label>`;
-  return `<div class="bar2">${[
+  return `<div class="bar2 seg">${[
     ["dash", "Dashboard"],
     ["vis", "Visitas dos vendedores"],
     ["orc", "Orçamentos"],
@@ -100,7 +100,7 @@ function gestor() {
   ]
     .map(
       ([k, l]) =>
-        `<button class="${gt == k ? "pri" : ""}" data-gt="${k}">${l}</button>`,
+        `<button class="${gt == k ? "pri" : ""}" data-gt="${k}">${ic(GT_IC[k])}${l}</button>`,
     )
     .join(
       "",
@@ -117,6 +117,7 @@ function gdraw() {
     return;
   }
   Chart.defaults.color = getComputedStyle(document.body).color;
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   $("#gbody").innerHTML =
     gt == "dash"
       ? gdash()
