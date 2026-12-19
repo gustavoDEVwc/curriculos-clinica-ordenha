@@ -29,20 +29,20 @@ function semana() {
 }
 
 let cur = null,
-  tab = "cli",
+  tab = "dash",
   q = "",
   back = null,
   orcCur = null,
   orcDraft = null,
   vcur = null,
   lf = "todos",
-  gsel = null,
+  gsel = new Set(), // gráficos começam sempre desligados
   gopen = false,
   dt = "resumo",
   dv = "",
   dmes = hoje().slice(0, 7),
   dprod = "",
-  dsel = null,
+  dsel = new Set(),
   dopen = false,
   gmes = hoje().slice(0, 7),
   vfd = "",
@@ -87,18 +87,18 @@ function form() {
         `<datalist id="dl_${k}">${[...new Set([...(SEED[k] || []), ...DB.clientes.map((x) => x[k])].filter(Boolean))].map((v) => `<option value="${esc(v)}">`).join("")}</datalist>`,
     )
     .join("");
-  return `<form id="f">${S.map(
-    ([n, F, l]) =>
-      `<section><h2>${ic(SECAO_IC[n])}${n}</h2>` +
+  return `<form id="f"><div class="bar2"><button type="button" data-act="secabrir">Expandir tudo</button><button type="button" data-act="secfechar">Recolher tudo</button></div>${S.map(
+    ([n, F, l], i) =>
+      `<details class="sec"${i == 0 ? " open" : ""}><summary><h2>${ic(SECAO_IC[n])}${n}</h2></summary><div class="sb">` +
       (l
         ? `<div data-l="${l}">${(c[l] || []).map((r) => row(F, r)).join("")}</div><button type="button" data-act="add" data-l="${l}">+ Adicionar</button>`
         : `<div class="g">${F.map((f) => inp(f, c[f[0]])).join("")}</div>` +
           (n == "Propriedade"
             ? '<p><button type="button" data-act="gps">' + ic("locate") + 'Usar minha localização atual</button> <span id="gpsst" class="m"></span></p>'
             : "")) +
-      "</section>",
+      "</div></details>",
   ).join("")}
- <section id="fotos"></section>
+ <details class="sec" id="fotos"></details>
  <div class="act"><button class="pri">${ic("check")}Salvar cliente</button><button type="button" data-act="back">Cancelar</button>${c.id ? '<button type="button" class="del" data-act="delc">Excluir cliente</button>' : ""}</div>${dl}</form>`;
 }
 function sync() {
@@ -120,8 +120,10 @@ function sync() {
   [
     ...DEP.map((k) => [f[k], f[k + "_marca"], "Sim"]),
     [f.pulsador_tipo, f.pulsador_marca, "*"],
+    [f.boiler, f.boiler_litros, "!"],
   ].forEach(([s, m, v]) => {
-    const on = v == "*" ? !!s.value : s.value == v;
+    const on =
+      v == "*" ? !!s.value : v == "!" ? !!s.value && s.value != "Não" : s.value == v;
     m.closest("label").style.display = on ? "" : "none";
     if (!on) m.value = "";
   });
@@ -295,7 +297,7 @@ function xlsx() {
 function travarForm() {
   const f = $("#f");
   f.querySelectorAll("input,select,textarea,button").forEach((x) => {
-    if (x.dataset.act != "back") x.disabled = true;
+    if (!["back", "secabrir", "secfechar"].includes(x.dataset.act)) x.disabled = true;
   });
   f.querySelectorAll(".act .pri,.act .del").forEach((x) => (x.hidden = true));
   f.querySelector("[data-act=back]").textContent = "Voltar";
@@ -390,11 +392,11 @@ document.addEventListener("click", (e) => {
   const d = t.dataset;
   if (d.tab) {
     if (d.tab == "ges") {
-      gsel = null;
+      gsel = new Set();
       gopen = false;
     }
     if (d.tab == "dash") {
-      dsel = null;
+      dsel = new Set();
       dopen = false;
       dt = "resumo";
       dmes = hoje().slice(0, 7);
@@ -412,7 +414,7 @@ document.addEventListener("click", (e) => {
     render();
   } else if (d.gt) {
     gt = d.gt;
-    if (gt == "dash") gsel = null;
+    if (gt == "dash") gsel = new Set();
     render();
   } else if (d.id) {
     cur = DB.clientes.find((c) => c.id == d.id);
@@ -494,7 +496,7 @@ document.addEventListener("click", (e) => {
     mn.style.top = $("header").getBoundingClientRect().bottom + "px";
     mn.hidden = !mn.hidden;
   } else if (d.act == "sair") {
-    tab = "cli";
+    tab = "dash";
     cur = orcCur = vcur = null;
     vag = null;
     Dados.sair();
@@ -520,6 +522,8 @@ document.addEventListener("click", (e) => {
     cur = {};
     orcCur = null;
     render();
+  } else if (d.act == "secabrir" || d.act == "secfechar") {
+    document.querySelectorAll("#f details.sec").forEach((x) => (x.open = d.act == "secabrir"));
   } else if (d.act == "tema") alternarTema();
   else if (d.nt) {
     const [tp, id] = d.nt.split("|");
@@ -541,7 +545,7 @@ document.addEventListener("click", (e) => {
     render(true);
   } else if (d.dt) {
     dt = d.dt;
-    if (dt == "resumo") dsel = null;
+    if (dt == "resumo") dsel = new Set();
     render(true);
   } else if (d.ok) abrirOrc(d.ok);
   else if (d.dia) tipDia(t);
@@ -754,6 +758,7 @@ document.addEventListener("submit", (e) => {
   else if (o.cidade != cur.cidade) {
     const c = f.elements.cidade;
     c.setCustomValidity("Escolha uma cidade da lista do Paraná");
+    c.closest("details").open = true;
     c.reportValidity();
     return;
   }
@@ -761,6 +766,7 @@ document.addEventListener("submit", (e) => {
     if (o[k] != "Sim") o[k + "_marca"] = "";
   });
   if (!o.pulsador_tipo) o.pulsador_marca = "";
+  if (!o.boiler || o.boiler == "Não") o.boiler_litros = "";
   PROD.forEach(([k]) => {
     const m = o["p_" + k + "_marca"];
     if (m && m != "DeLaval") o["p_" + k + "_nos"] = "Não";
@@ -868,4 +874,9 @@ function iniciar() {
     if (!meta && !cur && !orcCur && !vcur) render(true);
   });
 }
+// Campo obrigatório vazio dentro de uma seção recolhida: abre a seção para o aviso aparecer
+document.addEventListener("invalid", (e) => {
+  const d = e.target.closest && e.target.closest("details");
+  if (d) d.open = true;
+}, true);
 iniciar();

@@ -198,14 +198,14 @@ function gorc() {
       .sort((x, y) => y[1] - x[1]);
   return (
     `<div class="kpis">${kp("orçamentos", L.length)}${kp("valor orçado", brl(sum(L, (o) => o.valor)))}${kp("fechados", `${F.length} (${Math.round((100 * F.length) / L.length)}%)`)}${kp("valor fechado", brl(sum(F, (o) => o.valor)))}${kp("comissão dos fechados", brl(sum(F, (o) => o.comissao_valor)))}${F.some((o) => o.via_coamo == "Sim") ? kp("Clínica recebe via Coamo", brl(sum(F, (o) => o.recebimento_clinica))) : ""}</div>` +
-    `<div class="two">${pbox("Orçamentos por status", pairs(L, stt))}${pbox(
+    box("Andamento dos orçamentos", andamento(L)) +
+    gbox("orc", "Gráficos",     `<div class="two">${pbox("Orçamentos por status", pairs(L, stt))}${pbox(
       "Valor por objetivo (R$)",
       val(L, (o) => o.objetivo),
     )}${pbox(
       "Valor por vendedor (R$)",
       val(L, (o) => o.vendedor),
-    )}</div>` +
-    box("Andamento dos orçamentos", andamento(L))
+    )}</div>`)
   );
 }
 

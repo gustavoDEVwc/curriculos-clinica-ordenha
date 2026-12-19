@@ -22,12 +22,12 @@ function fotosMontar() {
     fotosDono = cur;
   }
   el.innerHTML =
-    "<h2>" + ic("camera") + "Fotos do equipamento</h2>" +
+    "<summary><h2>" + ic("camera") + "Fotos do equipamento</h2></summary><div class=\"sb\">" +
     (podeEditar(cur)
       ? `<p class="fbot"><button type="button" data-fpick="fcam">${ic("camera")}Tirar foto</button><button type="button" data-fpick="fgal">${ic("image")}Escolher da galeria</button></p>
  <input type="file" id="fcam" accept="image/*" capture="environment" hidden><input type="file" id="fgal" accept="image/*" multiple hidden>`
       : "") +
-    '<p id="fst" class="m" role="status">Carregando fotos…</p><div id="flista" class="fotos"></div>';
+    '<p id="fst" class="m" role="status">Carregando fotos…</p><div id="flista" class="fotos"></div></div>';
   if (!cur.id) {
     fotos = fotosNovas;
     return fotosDesenhar();

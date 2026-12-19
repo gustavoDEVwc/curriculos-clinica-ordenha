@@ -133,6 +133,12 @@ function gdraw() {
   jobs.forEach((j) => j());
 }
 let GKEYS = [];
+const SEMGRAF =
+  '<p class="m">Gráficos ocultos. Abra “Gráficos exibidos” acima e marque os que quiser ver.</p>';
+// Bloco de gráficos recolhível (começa fechado e lembra se foi aberto)
+const gaberto = {};
+const gbox = (k, t, h) =>
+  `<details class="gr" data-gk="${k}"${gaberto[k] ? " open" : ""}><summary class="box">${ic("pie")}<b>${t}</b></summary>${h}</details>`;
 const capDe = (c) => sum(c.resfriadores || [], (r) => r.capacidade_l);
 const kpisDe = (C) => {
   const k = (l, v) =>
@@ -170,11 +176,11 @@ function construirGR(C, comVend) {
     ],
     [
       "vacas",
-      "Vacas em ordenha por região",
+      "Vacas em ordenha por cidade",
       () =>
         pbox(
-          "Vacas em ordenha por região",
-          by(reg, (c) => c.animais_ordenha),
+          "Vacas em ordenha por cidade",
+          by((c) => c.cidade, (c) => c.animais_ordenha),
         ),
     ],
     [
@@ -309,20 +315,10 @@ function gdash() {
     V = GR.filter(on);
   return (
     kpisDe(C) +
-    filtroGraficos(GR, gsel, gopen, "gchk", "data-g", "gtodos", "gnenhum") +
-    (V.length
-      ? `<div class="two">${V.map((x) => x[2]()).join("")}</div>`
-      : '<p class="m">Nenhum gráfico selecionado.</p>') +
     box(
       "Por vendedor",
       tbl(
-        [
-          "Vendedor",
-          "Clientes",
-          "Vacas em ordenha",
-          "Conjuntos",
-          "Prioridade A",
-        ],
+        ["Vendedor", "Clientes", "Vacas em ordenha", "Conjuntos", "Prioridade A"],
         Object.entries(grp(C, (c) => c.vendedor))
           .sort()
           .map(([k, a]) => [
@@ -334,7 +330,11 @@ function gdash() {
           ]),
       ),
     ) +
-    box("Retornos de visitas agendados", listaRet(retornos(C)))
+    box("Retornos de visitas agendados", listaRet(retornos(C))) +
+    filtroGraficos(GR, gsel, gopen, "gchk", "data-g", "gtodos", "gnenhum") +
+    (V.length
+      ? `<div class="two">${V.map((x) => x[2]()).join("")}</div>`
+      : SEMGRAF)
   );
 }
 function gvis() {
@@ -406,10 +406,12 @@ function gvis() {
     ),
   );
   return (
-    box(
-      `Visitas${v ? " – " + esc(v) : ""}: ${sum(days, (d) => by[d].length)} no período`,
-      `<div style="position:relative;height:340px"><canvas id="vc"></canvas></div><p class="m">Passe o mouse (ou toque) em uma barra para ver os clientes visitados no dia.</p>`,
-    ) + tabelaVis(L)
+    tabelaVis(L) +
+    gbox(
+      "vis",
+      `Gráfico de visitas${v ? " – " + esc(v) : ""}: ${sum(days, (d) => by[d].length)} no período`,
+      `<div class="box"><div style="position:relative;height:340px"><canvas id="vc"></canvas></div><p class="m">Passe o mouse (ou toque) em uma barra para ver os clientes visitados no dia.</p></div>`,
+    )
   );
 }
 
@@ -470,16 +472,18 @@ function gvend() {
 // Marcas e listas: o gestor adiciona ou remove opções dos formulários (valem para todos os vendedores)
 const listasParaSalvar = () =>
   Object.fromEntries(Object.keys(LISTAS).map((k) => [k, editavel(k)]));
+const lbox = (k, h) =>
+  `<details class="box" data-gk="l_${k}"${gaberto["l_" + k] ? " open" : ""}><summary><b>${LISTAS_NOME[k]}</b> <span class="m">· ${editavel(k).length} opções</span></summary>${h}</details>`;
 function glistas() {
   return (
     box(
       "Marcas e listas",
-      `<p class="m">Adicione ou remova opções dos formulários. A DeLaval não pode ser removida. Cadastros antigos que já usam uma opção removida continuam mostrando o valor deles.</p>`,
+      `<p class="m">Adicione ou remova as opções de todas as listas do cadastro (marcas, tipos, diâmetros, aquecedor, barracão etc.). Toque numa lista para abrir. A DeLaval e o tipo “Canalizado” não podem ser removidos, pois são usados nas regras do app. Cadastros antigos que já usam uma opção removida continuam mostrando o valor deles.</p>`,
     ) +
     Object.keys(LISTAS)
       .map((k) =>
-        box(
-          LISTAS_NOME[k],
+        lbox(
+          k,
           `<div class="chips">${editavel(k)
             .map(
               (v) =>
@@ -498,6 +502,11 @@ document.addEventListener(
   (e) => {
     if (e.target.id == "gchk") gopen = e.target.open;
     if (e.target.id == "dchk") dopen = e.target.open;
+    const k = e.target.dataset && e.target.dataset.gk;
+    if (k) {
+      gaberto[k] = e.target.open;
+      if (e.target.open) charts.forEach((c) => c.resize());
+    }
   },
   true,
 );

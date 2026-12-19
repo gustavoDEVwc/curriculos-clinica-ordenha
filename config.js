@@ -43,7 +43,19 @@ const MRES = [
   "Weizur",
   "Outro",
 ];
-const DIAM = ["51 mm", "63 mm", "76 mm"];
+// Listas editáveis pelo gestor (Gestor > Marcas e listas). O texto de cada opção vira o valor salvo no cadastro.
+const DLEITE = ["51 mm", "63 mm", "76 mm"];
+const DVACUO = ["51 mm", "63 mm", "76 mm"];
+const DLIMPA = ["38 mm", "51 mm"];
+const TEQ = ["Balde ao pé fixo", "Balde ao pé móvel", "Canalizado"]; // "Canalizado" é usada nas regras (mostra o tipo de sala)
+const TSALA = ["Espinha de peixe", "NZ", "Paralelo", "Carrossel"];
+const LALT = ["Alta (acima de 120 cm)", "Média (até 120 cm)", "Baixa (abaixo do piso)"];
+const MANGUEIRA = ["PVC", "Borracha", "Silicone"];
+const AQUEC = ["Boiler elétrico", "Aquecedor solar", "Rabo quente"];
+const TENSAO = ["Monofásico", "Trifásico"];
+const PERFIL = ["Visual", "Auditivo (ouvinte)", "Cinestésico", "Misto"];
+const BARRACAO = ["Compost barn", "Free stall", "Tie stall / estábulo", "Semiconfinamento", "Pasto", "Outro"];
+const ORD_DIA = ["2", "3"];
 const PROD = [
   ["pre_dipping", "Pré-dipping"],
   ["pos_dipping", "Pós-dipping"],
@@ -96,6 +108,18 @@ const LISTAS = {
   medidor: MEDIDOR,
   pulsador: PULSADOR,
   assistencia: ASSIST,
+  tipo_equip: TEQ,
+  tipo_sala: TSALA,
+  linha_leite: LALT,
+  diam_leite: DLEITE,
+  diam_vacuo: DVACUO,
+  diam_limpeza: DLIMPA,
+  mangueira: MANGUEIRA,
+  aquecedor: AQUEC,
+  tensao: TENSAO,
+  perfil: PERFIL,
+  barracao: BARRACAO,
+  ordenhas_dia: ORD_DIA,
 };
 const FIXOS = {
   marcas: ["Outro"],
@@ -104,11 +128,24 @@ const FIXOS = {
   medidor: ["Não usa"],
   pulsador: [],
   assistencia: ["Sem assistência", "Outros"],
+  tipo_equip: [],
+  tipo_sala: [],
+  linha_leite: [],
+  diam_leite: [],
+  diam_vacuo: [],
+  diam_limpeza: [],
+  mangueira: [],
+  aquecedor: [],
+  tensao: [],
+  perfil: [],
+  barracao: ["Outro"],
+  ordenhas_dia: [],
 };
 const PROTEGIDOS = {
   marcas: ["DeLaval"],
   resfriador: ["DeLaval"],
   produtos: ["DeLaval"],
+  tipo_equip: ["Canalizado"],
 }; // a DeLaval é usada nas regras e nas cores
 const LISTAS_NOME = {
   marcas: "Marcas de equipamentos de ordenha",
@@ -117,6 +154,18 @@ const LISTAS_NOME = {
   medidor: "Tipos de medidor de leite",
   pulsador: "Tipos de pulsador",
   assistencia: "Assistência atual",
+  tipo_equip: "Tipo de equipamento de ordenha",
+  tipo_sala: "Tipo de sala (equipamento canalizado)",
+  linha_leite: "Linha de leite (altura)",
+  diam_leite: "Ø da linha de leite",
+  diam_vacuo: "Ø da linha de vácuo",
+  diam_limpeza: "Ø da linha de limpeza",
+  mangueira: "Tipo de mangueira",
+  aquecedor: "Tipo de aquecedor",
+  tensao: "Tensão da rede",
+  perfil: "Perfil (PNL)",
+  barracao: "Tipo de barracão",
+  ordenhas_dia: "Ordenhas por dia",
 };
 const editavel = (k) => LISTAS[k].filter((x) => !FIXOS[k].includes(x));
 const PADRAO = Object.fromEntries(
@@ -574,7 +623,7 @@ const S = [
         "Perfil (PNL)",
         "s",
         0,
-        ["Visual", "Auditivo (ouvinte)", "Cinestésico", "Misto"],
+        PERFIL,
       ],
       ["assistencia", "Assistência atual", "s", 0, ASSIST],
     ],
@@ -585,7 +634,7 @@ const S = [
       ["propriedade", "Nome da propriedade", "t"],
       ["cidade", "Cidade", "c", 1],
       ["regiao", "Região", "c"],
-      ["tensao", "Tensão da rede", "s", 0, ["Monofásico", "Trifásico"]],
+      ["tensao", "Tensão da rede", "s", 0, TENSAO],
       ["placa_solar", "Placa solar", "s", 0, YN],
       ["gps_lat", "Latitude", "n"],
       ["gps_lng", "Longitude", "n"],
@@ -601,14 +650,14 @@ const S = [
         "Tipo de equipamento",
         "s",
         1,
-        ["Balde ao pé fixo", "Balde ao pé móvel", "Canalizado"],
+        TEQ,
       ],
       [
         "tipo_sala",
         "Tipo de sala",
         "s",
         0,
-        ["Espinha de peixe", "NZ", "Paralelo", "Carrossel"],
+        TSALA,
       ],
       ["unidades_ordenha", "Unidades de ordenha (conjuntos)", "n", 1],
       ["conjunto_marca", "Marca do conjunto de ordenha", "s", 0, MARCAS],
@@ -618,17 +667,13 @@ const S = [
         "Linha de leite (altura)",
         "s",
         0,
-        [
-          "Alta (acima de 120 cm)",
-          "Média (até 120 cm)",
-          "Baixa (abaixo do piso)",
-        ],
+        LALT,
       ],
-      ["diam_linha_leite", "Ø linha de leite", "s", 0, DIAM],
-      ["diam_linha_vacuo", "Ø linha de vácuo", "s", 0, DIAM],
-      ["diam_linha_limpeza", "Ø linha de limpeza", "s", 0, ["38 mm", "51 mm"]],
+      ["diam_linha_leite", "Ø linha de leite", "s", 0, DLEITE],
+      ["diam_linha_vacuo", "Ø linha de vácuo", "s", 0, DVACUO],
+      ["diam_linha_limpeza", "Ø linha de limpeza", "s", 0, DLIMPA],
       ["unidade_final_l", "Unidade final (L)", "n"],
-      ["mangueira", "Mangueira", "s", 0, ["PVC", "Borracha", "Silicone"]],
+      ["mangueira", "Mangueira", "s", 0, MANGUEIRA],
       ["pulsador_tipo", "Tipo de pulsador", "s", 0, PULSADOR],
       ["pulsador_marca", "Marca do pulsador", "s", 0, MARCAS],
       ["extracao", "Extração (extrator de teteiras)", "s", 0, YN],
@@ -641,11 +686,13 @@ const S = [
       ],
       ["medidor_marca", "Marca do medidor de leite", "s", 0, MARCAS_MED],
       ["medidor_leite", "Tipo de medidor de leite", "s", 0, MEDIDOR],
+      ["regulador_vacuo_marca", "Marca do regulador de vácuo", "s", 0, MARCAS],
+      ["regulador_vacuo_modelo", "Modelo do regulador de vácuo", "t"],
       ["bomba_vacuo", "Marca da bomba de vácuo", "s", 0, MARCAS],
       ["bomba_vacuo_modelo", "Modelo da bomba de vácuo", "t"],
       ...ym("prog_limpeza_ordenha", "Programador de limpeza (ordenha)"),
-      ["regulador_vacuo_marca", "Marca do regulador de vácuo", "s", 0, MARCAS],
-      ...ym("boiler", "Aquecedor", "Tipo"),
+      ["boiler", "Aquecedor – tipo", "s", 0, AQUEC],
+      ["boiler_litros", "Aquecedor – L", "n"],
     ],
   ],
   [
@@ -669,7 +716,7 @@ const S = [
     [
       ["animais_ordenha", "Animais em ordenha", "n", 1],
       ["producao_dia", "Produção diária (L)", "n"],
-      ["ordenhas_dia", "Ordenhas por dia", "s", 0, ["2", "3"]],
+      ["ordenhas_dia", "Ordenhas por dia", "s", 0, ORD_DIA],
       ["lotes", "Lotes em ordenha", "n"],
     ],
   ],
@@ -681,14 +728,7 @@ const S = [
         "Tipo de barracão",
         "s",
         0,
-        [
-          "Compost barn",
-          "Free stall",
-          "Tie stall / estábulo",
-          "Semiconfinamento",
-          "Pasto",
-          "Outro",
-        ],
+        BARRACAO,
       ],
       ["ventilacao", "Ventilação Marca/modelo", "t"],
       ["ventiladores_cama", "Ventiladores na cama (nº)", "n"],

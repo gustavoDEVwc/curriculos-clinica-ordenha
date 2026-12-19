@@ -108,13 +108,15 @@ function dResumo(V) {
       "visitas",
     ) +
     (C.length
-      ? kpisDe(C) +
-        filtroGraficos(GR, dsel, dopen, "dchk", "data-d", "dtodos", "dnenhum") +
+      ? kpisDe(C)
+      : '<p class="m">Nenhum cliente cadastrado neste vendedor.</p>') +
+    box("Retornos de visitas agendados", listaRet(retornos(C))) +
+    (C.length
+      ? filtroGraficos(GR, dsel, dopen, "dchk", "data-d", "dtodos", "dnenhum") +
         (S.length
           ? `<div class="two">${S.map((x) => x[2]()).join("")}</div>`
-          : '<p class="m">Nenhum gráfico selecionado.</p>')
-      : '<p class="m">Nenhum cliente cadastrado neste vendedor.</p>') +
-    box("Retornos de visitas agendados", listaRet(retornos(C)))
+          : SEMGRAF)
+      : "")
   );
 }
 
@@ -234,9 +236,13 @@ function dCRM(V) {
           : '<p class="m">Nenhum cliente cadastrado.</p>'),
     ) +
     (L.length
-      ? pbox(
-          "Linhas de produto por situação",
-          Object.entries(cat).filter(([, n]) => n),
+      ? gbox(
+          "crm",
+          "Gráficos",
+          pbox(
+            "Linhas de produto por situação",
+            Object.entries(cat).filter(([, n]) => n),
+          ),
         )
       : "")
   );
