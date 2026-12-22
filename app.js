@@ -94,7 +94,9 @@ function form() {
         ? `<div data-l="${l}">${(c[l] || []).map((r) => row(F, r)).join("")}</div><button type="button" data-act="add" data-l="${l}">+ Adicionar</button>`
         : `<div class="g">${F.map((f) => inp(f, c[f[0]])).join("")}</div>` +
           (n == "Propriedade"
-            ? '<p><button type="button" data-act="gps">' + ic("locate") + 'Usar minha localização atual</button> <span id="gpsst" class="m"></span></p>'
+            ? '<p><button type="button" data-act="gps">' +
+              ic("locate") +
+              'Usar minha localização atual</button> <span id="gpsst" class="m"></span></p>'
             : "")) +
       "</div></details>",
   ).join("")}
@@ -123,7 +125,11 @@ function sync() {
     [f.boiler, f.boiler_litros, "!"],
   ].forEach(([s, m, v]) => {
     const on =
-      v == "*" ? !!s.value : v == "!" ? !!s.value && s.value != "Não" : s.value == v;
+      v == "*"
+        ? !!s.value
+        : v == "!"
+          ? !!s.value && s.value != "Não"
+          : s.value == v;
     m.closest("label").style.display = on ? "" : "none";
     if (!on) m.value = "";
   });
@@ -188,7 +194,7 @@ const box = (t, h) => `<div class="box"><h2>${t}</h2>${h}</div>`;
 const exp = () =>
   box(
     "Exportar dados",
-    `<p>Gera um arquivo Excel (.xlsx) com quatro abas: <b>clientes</b> (uma linha por cliente), <b>resfriadores</b> e <b>visitas</b> (ligadas por <b>id_cliente</b>) e <b>orcamentos</b>. Os cabeçalhos são os nomes dos campos do banco. Cada vendedor exporta só os próprios dados; o gestor exporta tudo.</p><p><button class="pri" data-act="xlsx">${ic("download")}Baixar Excel (.xlsx)</button></p><h2>Backup</h2><p class="m">Os dados ficam salvos neste navegador. Baixe um backup de vez em quando.</p><p><button data-act="json">${ic("download")}Baixar backup (.json)</button></p><label>Restaurar backup<input type="file" id="imp" accept=".json"></label>`,
+    `<p>Gera um arquivo Excel (.xlsx) com quatro abas: <b>clientes</b> (uma linha por cliente), <b>resfriadores</b> e <b>visitas</b> (ligadas por <b>id_cliente</b>) e <b>orcamentos</b>. Os cabeçalhos são os nomes dos campos do banco. Cada vendedor exporta só os próprios dados; o gestor exporta tudo.</p><p><button class="pri" data-act="xlsx">${ic("download")}Baixar Excel (.xlsx)</button></p>${blocoBackup()}`,
   );
 
 function xlsx() {
@@ -297,7 +303,8 @@ function xlsx() {
 function travarForm() {
   const f = $("#f");
   f.querySelectorAll("input,select,textarea,button").forEach((x) => {
-    if (!["back", "secabrir", "secfechar"].includes(x.dataset.act)) x.disabled = true;
+    if (!["back", "secabrir", "secfechar"].includes(x.dataset.act))
+      x.disabled = true;
   });
   f.querySelectorAll(".act .pri,.act .del").forEach((x) => (x.hidden = true));
   f.querySelector("[data-act=back]").textContent = "Voltar";
@@ -318,7 +325,10 @@ function render(keep) {
     ap = $("#app"),
     ac = $("#acoes");
   m.hidden = true;
-  document.body.classList.toggle("deslog", !Auth.pronto || Auth.erro || !Auth.user);
+  document.body.classList.toggle(
+    "deslog",
+    !Auth.pronto || Auth.erro || !Auth.user,
+  );
   fotosParar();
   if (!Auth.pronto || Auth.erro || !Auth.user) {
     n.innerHTML = m.innerHTML = ac.innerHTML = "";
@@ -523,7 +533,9 @@ document.addEventListener("click", (e) => {
     orcCur = null;
     render();
   } else if (d.act == "secabrir" || d.act == "secfechar") {
-    document.querySelectorAll("#f details.sec").forEach((x) => (x.open = d.act == "secabrir"));
+    document
+      .querySelectorAll("#f details.sec")
+      .forEach((x) => (x.open = d.act == "secabrir"));
   } else if (d.act == "tema") alternarTema();
   else if (d.nt) {
     const [tp, id] = d.nt.split("|");
@@ -623,15 +635,8 @@ document.addEventListener("click", (e) => {
     if (i >= 0) LISTAS[d.k].splice(i, 1);
     Dados.salvarListas(listasParaSalvar());
     gdraw();
-  } else if (d.act == "xlsx") xlsx();
-  else if (d.act == "json") {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(
-      new Blob([JSON.stringify(DB)], { type: "application/json" }),
-    );
-    a.download = "backup_clinica_ordenha.json";
-    a.click();
-  }
+    } else if (d.act == "xlsx") xlsx();
+  else if (d.act == "json") baixarBackup(t);
 });
 document.addEventListener("input", (e) => {
   if (e.target.id == "q") {
@@ -709,35 +714,10 @@ document.addEventListener("change", (e) => {
     })[e.target.id]();
     gdraw();
   }
-  if (e.target.id == "imp") {
-    const r = new FileReader();
-    r.onload = () => {
-      try {
-        const o = JSON.parse(r.result);
-        if (!Array.isArray(o.clientes)) throw 0;
-        if (
-          confirm(
-            "Importar os dados do backup? Itens com o mesmo id serão atualizados.",
-          )
-        ) {
-          ["clientes", "visitas", "orcamentos"].forEach((k) =>
-            (o[k] || []).forEach((c) =>
-              Dados.salvar(k, {
-                ...c,
-                owner: Auth.gestor ? c.owner || Auth.user.uid : Auth.user.uid,
-              }),
-            ),
-          );
-          Dados.migrar();
-          render();
-          alert("Backup importado.");
-        }
-      } catch (x) {
-        alert("Arquivo de backup inválido.");
-      }
-    };
-    r.readAsText(e.target.files[0]);
-  }
+  if (e.target.id == "imp" && e.target.files[0]) {
+  restaurarBackup(e.target.files[0]);
+  e.target.value = "";
+}
 });
 document.addEventListener("submit", (e) => {
   e.preventDefault();
@@ -793,10 +773,9 @@ document.addEventListener("submit", (e) => {
   if (o.gps_lat && o.gps_lng && !o.gps_link)
     o.gps_link = `https://www.google.com/maps?q=${o.gps_lat},${o.gps_lng}`;
   o.criado_em = cur.criado_em || new Date().toISOString();
-  o.vendedor =
-    Auth.gestor
-      ? f.elements.vendedor.value
-      : cur.vendedor || Auth.vendedor;
+  o.vendedor = Auth.gestor
+    ? f.elements.vendedor.value
+    : cur.vendedor || Auth.vendedor;
   if (!cur.id && o.vendedor && o.vendedor != Auth.vendedor) {
     // cliente novo criado pelo gestor para outro vendedor: o dono passa a ser o login dele
     const u2 = uidVendedor(o.vendedor);
@@ -875,8 +854,12 @@ function iniciar() {
   });
 }
 // Campo obrigatório vazio dentro de uma seção recolhida: abre a seção para o aviso aparecer
-document.addEventListener("invalid", (e) => {
-  const d = e.target.closest && e.target.closest("details");
-  if (d) d.open = true;
-}, true);
+document.addEventListener(
+  "invalid",
+  (e) => {
+    const d = e.target.closest && e.target.closest("details");
+    if (d) d.open = true;
+  },
+  true,
+);
 iniciar();

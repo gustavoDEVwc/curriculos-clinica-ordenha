@@ -1,6 +1,6 @@
 // Service worker: guarda o app no aparelho para abrir sem internet.
 // Ao adicionar um arquivo novo ao app, inclua-o em APP e troque a VERSAO.
-const VERSAO = "clinica-v7";
+const VERSAO = "clinica-v8";
 const APP = [
   "./",
   "index.html",
@@ -16,6 +16,7 @@ const APP = [
   "notificacoes.js",
   "tema.js",
   "fotos.js",
+  "backup.js",
   "app.js",
   "manifest.json",
   "icone-192.png",
