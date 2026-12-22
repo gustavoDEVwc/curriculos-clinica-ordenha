@@ -1073,3 +1073,12 @@ details.gr[open] > summary::after { transform: rotate(-135deg); }
   .ffotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .ffotos img { width: 100%; break-inside: avoid; }
 }
+/* Mapa de clientes */
+#mapa { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; background: var(--bg); }
+.mtopo { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; padding: calc(8px + env(safe-area-inset-top)) 8px 8px; }
+.mtopo label { flex: 1; min-width: 130px; }
+.mtopo p { width: 100%; margin: 0; font-size: 13px; }
+.mtopo button { flex-basis: 100%; justify-content: flex-start; }
+#mtela { flex: 1; min-height: 0; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--c); color: var(--t); }
+.leaflet-popup-content a { color: var(--a); }

@@ -18,6 +18,7 @@ const APP = [
   "fotos.js",
   "backup.js",
   "cliente.js",
+  "mapa.js",
   "app.js",
   "manifest.json",
   "icone-192.png",
@@ -30,6 +31,8 @@ const CDN = [
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",
   "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js",
+  "https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js",
+"https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css",
 ];
 
 self.addEventListener("install", (e) => {
