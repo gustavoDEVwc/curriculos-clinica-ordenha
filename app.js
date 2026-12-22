@@ -173,7 +173,7 @@ function cards() {
     : '<p class="m">Nenhum cliente encontrado. Toque em “Novo cliente” para começar.</p>';
 }
 const list = () =>
-  `<div class="bar2"><div class="sbox">${ic("search")}<input id="q" type="search" placeholder="Buscar cliente, cidade ou propriedade" value="${esc(q)}"></div><button class="pri" data-act="new">${ic("plus")}Novo cliente</button><button data-mapa>${ic("pin")}Mapa</button><button data-mapa>${ic("pin")}Mapa</button></div><div class="bar2"><button class="${lf == "todos" ? "pri" : ""}" data-lf="todos">Todos os clientes</button><button class="${lf == "meus" ? "pri" : ""}" data-lf="meus">Meus clientes</button></div><div class="cards" id="cards">${cards()}</div>`;
+  `<div class="bar2"><div class="sbox">${ic("search")}<input id="q" type="search" placeholder="Buscar cliente, cidade ou propriedade" value="${esc(q)}"></div><button class="pri" data-act="new">${ic("plus")}Novo cliente</button><button data-mapa>${ic("pin")}Mapa</button></div><div class="bar2"><button class="${lf == "todos" ? "pri" : ""}" data-lf="todos">Todos os clientes</button><button class="${lf == "meus" ? "pri" : ""}" data-lf="meus">Meus clientes</button></div><div class="cards" id="cards">${cards()}</div>`;
 
 const tbl = (h, rows) =>
   `<div class="sc"><table><thead><tr>${h.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
