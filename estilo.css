@@ -1060,3 +1060,16 @@ details.gr[open] > summary::after { transform: rotate(-135deg); }
 
 /* Salvar / Cancelar / Excluir ficam no fim da ficha (sem barra fixa) */
 .act { position: static; padding: 6px 0 12px; background: none; }
+/* Ficha do cliente (PDF) */
+#ficha { display: none; }
+@media print {
+  body:has(#ficha) > :not(#ficha) { display: none !important; }
+  body:has(#ficha) { background: #fff; padding: 0; }
+  #ficha { display: block; color: #000; }
+  #ficha h1 { margin: 8px 0 0; font-size: 22px; }
+  #ficha h2 { color: #103d82; border-bottom: 2px solid #103d82; break-after: avoid; }
+  #ficha .dl dt { color: #555; }
+  #ficha .flogo { height: 60px; }
+  .ffotos { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ffotos img { width: 100%; break-inside: avoid; }
+}

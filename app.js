@@ -150,6 +150,7 @@ function sync() {
       n.disabled = true;
     } else n.disabled = false;
   });
+  avisoMedidor();
 }
 
 function cards() {
@@ -380,6 +381,7 @@ function render(keep) {
     sync();
     if (!podeEditar(cur)) travarForm();
     fotosMontar();
+    fichaBotao();
   }
   if (orcCur && tab == "orc") osync();
   if (vcur && tab == "vis") vsync();
@@ -742,6 +744,7 @@ document.addEventListener("submit", (e) => {
     c.reportValidity();
     return;
   }
+  if (!confirmaCadastro(o)) return;
   DEP.forEach((k) => {
     if (o[k] != "Sim") o[k + "_marca"] = "";
   });
