@@ -162,7 +162,7 @@ function cards() {
           [c.nome, c.cidade, c.propriedade, c.vendedor]
             .join(" ")
             .toLowerCase()
-            .includes(t),
+            .includes(t) && passaFiltro(c),
       )
       .sort((a, b) => a.nome.localeCompare(b.nome));
   return L.length
@@ -173,7 +173,7 @@ function cards() {
     : '<p class="m">Nenhum cliente encontrado. Toque em “Novo cliente” para começar.</p>';
 }
 const list = () =>
-  `<div class="bar2"><div class="sbox">${ic("search")}<input id="q" type="search" placeholder="Buscar cliente, cidade ou propriedade" value="${esc(q)}"></div><button class="pri" data-act="new">${ic("plus")}Novo cliente</button><button data-mapa>${ic("pin")}Mapa</button></div><div class="bar2"><button class="${lf == "todos" ? "pri" : ""}" data-lf="todos">Todos os clientes</button><button class="${lf == "meus" ? "pri" : ""}" data-lf="meus">Meus clientes</button></div><div class="cards" id="cards">${cards()}</div>`;
+  `<div class="bar2"><div class="sbox">${ic("search")}<input id="q" type="search" placeholder="Buscar cliente, cidade ou propriedade" value="${esc(q)}"></div><button class="pri" data-act="new">${ic("plus")}Novo cliente</button><button data-mapa>${ic("pin")}Mapa</button></div><div class="bar2"><button class="${lf == "todos" ? "pri" : ""}" data-lf="todos">Todos os clientes</button><button class="${lf == "meus" ? "pri" : ""}" data-lf="meus">Meus clientes</button></div>${filtrosHTML()}<div class="cards" id="cards">${cards()}</div>`;
 
 const tbl = (h, rows) =>
   `<div class="sc"><table><thead><tr>${h.map((x) => `<th>${x}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
@@ -382,6 +382,7 @@ function render(keep) {
     if (!podeEditar(cur)) travarForm();
     fotosMontar();
     fichaBotao();
+    historicoBotao();
   }
   if (orcCur && tab == "orc") osync();
   if (vcur && tab == "vis") vsync();
@@ -453,6 +454,7 @@ document.addEventListener("click", (e) => {
   } else if (d.act == "del") t.closest(".row").remove();
   else if (d.act == "delc") {
     if (confirm("Excluir este cliente? Essa ação não pode ser desfeita.")) {
+      registrar("excluiu", cur);
       fotosApagarTodas(cur.id);
       Dados.excluir("clientes", cur.id);
       cur = null;
@@ -808,6 +810,7 @@ document.addEventListener("submit", (e) => {
   }
   o.atualizado_em = new Date().toISOString();
   Dados.salvar("clientes", o);
+  historico(cur, o);
   if (!cur.id) fotosSalvarNovas(o.id); // fotos tiradas antes de salvar o cliente
   if (back == "orc") {
     back = null;

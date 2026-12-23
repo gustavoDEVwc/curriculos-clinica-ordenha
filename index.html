@@ -14,7 +14,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Clínica Ordenha">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
     <link rel="stylesheet" href="estilo.css">
     <script>try { var t = localStorage.getItem("clinica_ordenha_v1_tema"); if (t) document.documentElement.dataset.tema = t } catch (e) { }</script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -25,7 +25,8 @@
 </head>
 
 <body>
-    <header><div class="logo"><img src="logo.png" alt="Clínica da Ordenha"></div>
+    <header>
+        <div class="logo"><img src="logo.png" alt="Clínica da Ordenha"></div>
         <div id="acoes"></div>
     </header>
     <nav id="nav"></nav>
@@ -46,6 +47,8 @@
     <script src="backup.js"></script>
     <script src="cliente.js"></script>
     <script src="mapa.js"></script>
+    <script src="historico.js"></script>
+    <script src="filtros.js"></script>
     <script src="app.js"></script>
     <script>if ('serviceWorker' in navigator && location.protocol != 'file:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => { }))</script>
 </body>

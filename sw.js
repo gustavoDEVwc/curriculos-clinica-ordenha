@@ -19,6 +19,8 @@ const APP = [
   "backup.js",
   "cliente.js",
   "mapa.js",
+  "historico.js",
+  "filtros.js",
   "app.js",
   "manifest.json",
   "icone-192.png",
