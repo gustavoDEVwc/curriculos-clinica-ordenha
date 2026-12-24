@@ -61,23 +61,29 @@ function cfgLer(v) {
 }
 const cfgTxt = (v) => cfgLer(v).map((x) => `${x.p}: ${x.v}`).join("; ");
 
+// Abre só para leitura; "Atualizar parâmetros" libera as caixas e o "Remover"
 function cfgAbrir(campo) {
-  const ler = !podeEditar(cur),
-    trava = ler ? " readonly" : "",
-    linha = (x = {}) =>
-      `<div class="row"><div class="g"><label>Parâmetro<input data-cp value="${esc(x.p)}"${trava}></label><label>Valor<input data-cv value="${esc(x.v)}"${trava}></label>${ler ? "" : '<button type="button" class="del" data-crm>Remover</button>'}</div></div>`,
-    L = cfgLer(campo.value);
-  abrirModal(
-    `<h2>Configuração do programador</h2><div id="cfgl">${L.map(linha).join("")}</div>` +
-      (ler
-        ? L.length ? "" : '<p class="m">Nenhum parâmetro cadastrado.</p>'
-        : '<p><button type="button" data-cadd>+ Adicionar parâmetro de configuração</button></p><p class="m">Feche a janela e toque em “Salvar cliente” para gravar.</p>'),
-  );
+  abrirModal('<h2>Configuração do programador</h2><div id="cfgc"></div>');
   const box = $("#modal .mbox"),
-    lista = $("#cfgl"),
+    el = $("#cfgc"),
+    linha = (x = {}) =>
+      `<div class="cfglinha"><label>Parâmetro<input data-cp value="${esc(x.p)}"></label><label>Valor<input data-cv value="${esc(x.v)}"></label><button type="button" class="del" data-crm>Remover</button></div>`,
+    ver = () => {
+      const L = cfgLer(campo.value);
+      el.innerHTML =
+        (L.length
+          ? `<dl class="cfgver">${L.map((x) => `<div><dt>${esc(x.p)}</dt><dd>${esc(x.v)}</dd></div>`).join("")}</dl>`
+          : '<p class="m">Nenhum parâmetro cadastrado.</p>') +
+        (podeEditar(cur)
+          ? '<p><button type="button" class="pri" data-cedit>Atualizar parâmetros</button></p>'
+          : "");
+    },
+    editar = () => {
+      el.innerHTML = `<div id="cfgl">${cfgLer(campo.value).map(linha).join("")}</div><p class="fbot"><button type="button" data-cadd>+ Adicionar parâmetro de configuração</button><button type="button" class="pri" data-cok>Concluir</button></p><p class="m">Para gravar, feche a janela e toque em “Salvar cliente”.</p>`;
+    },
     // grava a cada tecla: fechar a janela não perde o que foi digitado
     gravar = () => {
-      const R = [...lista.children]
+      const R = [...$("#cfgl").children]
         .map((r) => ({
           p: r.querySelector("[data-cp]").value.trim(),
           v: r.querySelector("[data-cv]").value.trim(),
@@ -85,13 +91,18 @@ function cfgAbrir(campo) {
         .filter((x) => x.p || x.v);
       campo.value = R.length ? JSON.stringify(R) : "";
     };
+  box.classList.add("larga");
+  ver();
   box.addEventListener("input", gravar);
   box.addEventListener("click", (e) => {
-    if (e.target.closest("[data-cadd]")) {
-      lista.insertAdjacentHTML("beforeend", linha());
-      lista.lastElementChild.querySelector("input").focus();
-    } else if (e.target.closest("[data-crm]")) {
-      e.target.closest(".row").remove();
+    const t = (s) => e.target.closest(s);
+    if (t("[data-cedit]")) editar();
+    else if (t("[data-cok]")) ver();
+    else if (t("[data-cadd]")) {
+      $("#cfgl").insertAdjacentHTML("beforeend", linha());
+      $("#cfgl").lastElementChild.querySelector("input").focus();
+    } else if (t("[data-crm]")) {
+      t(".cfglinha").remove();
       gravar();
     }
   });
@@ -105,18 +116,36 @@ document.addEventListener("click", (e) => {
 // A ficha pode ser entregue ao produtor: dados de uso interno ficam de fora
 const INTERNOS = /^(prioridade|perfil|assistencia|inservice|vendedor|p_.*_nos)$/;
 const dlFicha = (F, v) => {
-  const h = F.filter(([k]) => !INTERNOS.test(k) && v[k])
-    .map(([k, l, t]) => `<dt>${esc(l)}</dt><dd>${esc(t == "j" ? cfgTxt(v[k]) : v[k])}</dd>`)
+  const h = F.filter(([k, , t]) => t != "j" && !INTERNOS.test(k) && v[k])
+    .map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(v[k])}</dd>`)
     .join("");
   return h && `<dl class="dl">${h}</dl>`;
 };
+// Parâmetros dos programadores: bloco próprio no fim da ficha, antes das fotos
+function fichaConfig(c) {
+  const h = [
+    ["Ordenha", c.prog_ordenha_config],
+    ...(c.resfriadores || []).map((r, i) => [
+      `Resfriador ${i + 1}${r.marca ? " – " + r.marca : ""}`,
+      r.prog_limpeza_config,
+    ]),
+  ]
+    .map(([nome, v]) => {
+      const L = cfgLer(v);
+      return L.length
+        ? `<h3>${esc(nome)}</h3><table><thead><tr><th>Parâmetro</th><th>Valor</th></tr></thead><tbody>${L.map((x) => `<tr><td>${esc(x.p)}</td><td>${esc(x.v)}</td></tr>`).join("")}</tbody></table>`
+        : "";
+    })
+    .join("");
+  return h && `<h2>Configuração dos programadores de limpeza</h2>${h}`;
+}
 function fichaHTML(c, imgs) {
   const secoes = S.map(([nome, F, l]) => {
     const h = l ? (c[l] || []).map((r) => dlFicha(F, r)).join("") : dlFicha(F, c);
     return h ? `<h2>${nome}</h2>${h}` : "";
   }).join("");
   return `<img class="flogo" src="logo.png" alt="Clínica da Ordenha"><h1>${esc(c.nome)}</h1>
-<p>Ficha da propriedade · ${br(hoje())} · Responsável: ${esc(c.vendedor || "")}</p>${secoes}${
+<p>Ficha da propriedade · ${br(hoje())} · Responsável: ${esc(c.vendedor || "")}</p>${secoes}${fichaConfig(c)}${
     imgs.length
       ? `<h2>Fotos do equipamento</h2><div class="ffotos">${imgs.map((f) => `<img src="${esc(f.img)}" alt="">`).join("")}</div>`
       : ""

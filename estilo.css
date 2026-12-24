@@ -1084,3 +1084,17 @@ details.gr[open] > summary::after { transform: rotate(-135deg); }
 .leaflet-popup-content a { color: var(--a); }
 /* Botão de configuração do programador */
 .cfg button { width: 100%; min-height: 44px; }
+.mbox.larga { max-width: 900px; }
+#cfgc { clear: both; padding-top: 8px; }
+.cfgver { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin: 0 0 12px; }
+.cfgver div { padding: 8px 12px; border: 1px solid var(--b); border-radius: 10px; overflow-wrap: anywhere; }
+.cfgver dt { font-size: 13px; color: var(--m); }
+.cfgver dd { margin: 0; font-size: 18px; font-weight: 700; }
+.cfglinha { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+.cfglinha label { min-width: 0; }
+.cfglinha button { min-height: 44px; }
+@media print {
+  #ficha th, #ficha td { color: #000; border-color: #ccc; white-space: normal; }
+  #ficha tr, #ficha h3 { break-inside: avoid; break-after: auto; }
+  #ficha h3 { margin: 10px 0 4px; font-size: 15px; break-after: avoid; }
+}
