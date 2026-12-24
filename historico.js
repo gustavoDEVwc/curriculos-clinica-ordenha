@@ -1,6 +1,6 @@
 // Histórico de alterações do cadastro: coleção "historico" (só o gestor lê; ninguém edita ou apaga)
 const histKey = KEY + "_hist"; // modo ?local=1
-const texto = (c, F) => F.map(([k, l]) => (c[k] ? `${l}: ${c[k]}` : "")).filter(Boolean).join(", ");
+const texto = (c, F) => F.map(([k, l, t]) => (c[k] ? `${l}: ${t == "j" ? cfgTxt(c[k]) : c[k]}` : "")).filter(Boolean).join(", ");
 
 // Lista o que mudou entre o cadastro antigo e o novo
 function diferencas(antes, depois) {
@@ -9,11 +9,12 @@ function diferencas(antes, depois) {
       const [de, para] = [antes, depois].map((c) => (c[l] || []).map((r) => texto(r, F)).join(" | "));
       return de == para ? [] : [{ campo: nome, de, para }];
     }
-    return F.map(([k, rotulo]) => ({
-      campo: rotulo,
-      de: String(antes[k] ?? ""),
-      para: String(depois[k] ?? ""),
-    })).filter((m) => m.de != m.para);
+    return F.map(([k, rotulo, t]) => {
+      const [de, para] = [antes, depois].map((c) =>
+        t == "j" ? cfgTxt(c[k]) : String(c[k] ?? ""),
+      );
+      return { campo: rotulo, de, para };
+    }).filter((m) => m.de != m.para);
   });
 }
 

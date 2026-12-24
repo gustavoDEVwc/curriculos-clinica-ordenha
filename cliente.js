@@ -50,12 +50,63 @@ function confirmaCadastro(o) {
   );
 }
 
+// ===== Configuração do programador de limpeza =====
+function cfgLer(v) {
+  try {
+    const L = JSON.parse(v || "[]");
+    return Array.isArray(L) ? L : [];
+  } catch (e) {
+    return [];
+  }
+}
+const cfgTxt = (v) => cfgLer(v).map((x) => `${x.p}: ${x.v}`).join("; ");
+
+function cfgAbrir(campo) {
+  const ler = !podeEditar(cur),
+    trava = ler ? " readonly" : "",
+    linha = (x = {}) =>
+      `<div class="row"><div class="g"><label>Parâmetro<input data-cp value="${esc(x.p)}"${trava}></label><label>Valor<input data-cv value="${esc(x.v)}"${trava}></label>${ler ? "" : '<button type="button" class="del" data-crm>Remover</button>'}</div></div>`,
+    L = cfgLer(campo.value);
+  abrirModal(
+    `<h2>Configuração do programador</h2><div id="cfgl">${L.map(linha).join("")}</div>` +
+      (ler
+        ? L.length ? "" : '<p class="m">Nenhum parâmetro cadastrado.</p>'
+        : '<p><button type="button" data-cadd>+ Adicionar parâmetro de configuração</button></p><p class="m">Feche a janela e toque em “Salvar cliente” para gravar.</p>'),
+  );
+  const box = $("#modal .mbox"),
+    lista = $("#cfgl"),
+    // grava a cada tecla: fechar a janela não perde o que foi digitado
+    gravar = () => {
+      const R = [...lista.children]
+        .map((r) => ({
+          p: r.querySelector("[data-cp]").value.trim(),
+          v: r.querySelector("[data-cv]").value.trim(),
+        }))
+        .filter((x) => x.p || x.v);
+      campo.value = R.length ? JSON.stringify(R) : "";
+    };
+  box.addEventListener("input", gravar);
+  box.addEventListener("click", (e) => {
+    if (e.target.closest("[data-cadd]")) {
+      lista.insertAdjacentHTML("beforeend", linha());
+      lista.lastElementChild.querySelector("input").focus();
+    } else if (e.target.closest("[data-crm]")) {
+      e.target.closest(".row").remove();
+      gravar();
+    }
+  });
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cfg]");
+  if (b) cfgAbrir(b.previousElementSibling);
+});
+
 // ===== Ficha em PDF (impressão do navegador, sem biblioteca) =====
 // A ficha pode ser entregue ao produtor: dados de uso interno ficam de fora
 const INTERNOS = /^(prioridade|perfil|assistencia|inservice|vendedor|p_.*_nos)$/;
 const dlFicha = (F, v) => {
   const h = F.filter(([k]) => !INTERNOS.test(k) && v[k])
-    .map(([k, l]) => `<dt>${esc(l)}</dt><dd>${esc(v[k])}</dd>`)
+    .map(([k, l, t]) => `<dt>${esc(l)}</dt><dd>${esc(t == "j" ? cfgTxt(v[k]) : v[k])}</dd>`)
     .join("");
   return h && `<dl class="dl">${h}</dl>`;
 };

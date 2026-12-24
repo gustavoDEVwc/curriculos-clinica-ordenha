@@ -59,6 +59,9 @@ function inp(f, v, list) {
   const [k, l, t, r, o] = f,
     at = list ? `data-k="${k}"` : `name="${k}"`,
     rq = r ? " required" : "";
+  // "j": parâmetros guardados como texto JSON num campo oculto, editados numa janela
+  if (t == "j")
+    return `<div class="cfg"><input type="hidden" ${at} value="${esc(v)}"><button type="button" data-cfg>${ic("sliders")}${l}</button></div>`;
   let h;
   if (t == "s")
     h = `<select ${at}${rq}><option value=""></option>${(v &&
@@ -138,10 +141,13 @@ function sync() {
       m = r.querySelector("[data-k=prog_limpeza_marca]");
     if (s && m) {
       const on = s.value == "Sim";
+      r.querySelector(".cfg").hidden = !on;
       m.closest("label").style.display = on ? "" : "none";
       if (!on) m.value = "";
     }
   });
+  f.prog_ordenha_config.closest(".cfg").hidden =
+    f.prog_limpeza_ordenha.value != "Sim";
   PROD.forEach(([k]) => {
     const m = f["p_" + k + "_marca"].value,
       n = f["p_" + k + "_nos"];
@@ -304,7 +310,7 @@ function xlsx() {
 function travarForm() {
   const f = $("#f");
   f.querySelectorAll("input,select,textarea,button").forEach((x) => {
-    if (!["back", "secabrir", "secfechar"].includes(x.dataset.act))
+    if (!["back", "secabrir", "secfechar"].includes(x.dataset.act) && !("cfg" in x.dataset))
       x.disabled = true;
   });
   f.querySelectorAll(".act .pri,.act .del").forEach((x) => (x.hidden = true));
@@ -750,6 +756,7 @@ document.addEventListener("submit", (e) => {
   DEP.forEach((k) => {
     if (o[k] != "Sim") o[k + "_marca"] = "";
   });
+  if (o.prog_limpeza_ordenha != "Sim") o.prog_ordenha_config = "";
   if (!o.pulsador_tipo) o.pulsador_marca = "";
   if (!o.boiler || o.boiler == "Não") o.boiler_litros = "";
   PROD.forEach(([k]) => {
@@ -766,6 +773,11 @@ document.addEventListener("submit", (e) => {
               x.value.trim(),
             ]),
           ),
+        )
+        .map((r) =>
+          "prog_limpeza_config" in r && r.prog_limpeza != "Sim"
+            ? { ...r, prog_limpeza_config: "" }
+            : r,
         )
         .filter((r) => Object.values(r).some(Boolean))),
   );
